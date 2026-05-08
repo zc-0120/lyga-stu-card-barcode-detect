@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+export const runtime = "edge";
+
 const SHEET_ID = "1mmTbmbKZpLsnVMPlQ-yCcDpo2557BqFIZ0OJsVNy9xo";
 const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv`;
 
@@ -17,20 +19,26 @@ export async function GET(request: Request) {
     if (!response.ok) {
       return NextResponse.json(
         {
-          error: "Unable to read Google Sheet. Please make sure link sharing allows anyone with the link to view."
+          error:
+            "Unable to read Google Sheet. Please make sure link sharing allows anyone with the link to view.",
         },
-        { status: 502 }
+        { status: 502 },
       );
     }
 
     const csv = await response.text();
     const rows = parseCsv(csv);
     const normalizedStudentId = normalizeCell(studentId);
-    const exists = rows.some((row) => row.some((cell) => normalizeCell(cell) === normalizedStudentId));
+    const exists = rows.some((row) =>
+      row.some((cell) => normalizeCell(cell) === normalizedStudentId),
+    );
 
     return NextResponse.json({ studentId, exists });
   } catch {
-    return NextResponse.json({ error: "Unable to check Google Sheet right now." }, { status: 500 });
+    return NextResponse.json(
+      { error: "Unable to check Google Sheet right now." },
+      { status: 500 },
+    );
   }
 }
 
